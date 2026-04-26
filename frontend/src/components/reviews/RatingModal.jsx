@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { submitReview } from '../../services/supabaseService';
 import { X, Star, Loader2, CheckCircle2 } from 'lucide-react';
 
 export default function RatingModal({ booking, onClose, onSuccess }) {
+  const { t } = useTranslation();
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [comment, setComment] = useState('');
@@ -13,7 +15,7 @@ export default function RatingModal({ booking, onClose, onSuccess }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (rating === 0) {
-      setError('Please select a star rating.');
+      setError(t('review.selectRating', 'Please select a star rating.'));
       return;
     }
 
@@ -31,7 +33,7 @@ export default function RatingModal({ booking, onClose, onSuccess }) {
       onClose();
     } catch (err) {
       console.error(err);
-      setError('Failed to submit review. Please try again.');
+      setError(t('review.submitError', 'Failed to submit review. Please try again.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -57,7 +59,7 @@ export default function RatingModal({ booking, onClose, onSuccess }) {
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-bold text-surface-900 dark:text-white flex items-center gap-2">
               <Star className="w-6 h-6 text-amber-500 fill-amber-500" />
-              Rate Worker
+              {t('review.rateWorker', 'Rate Worker')}
             </h3>
             <button onClick={onClose} className="p-2 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-xl transition-colors">
               <X className="w-5 h-5 text-surface-400" />
@@ -104,12 +106,12 @@ export default function RatingModal({ booking, onClose, onSuccess }) {
 
             <div className="mb-6">
               <label className="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-2">
-                Leave a comment (Optional)
+                {t('review.leaveComment', 'Leave a comment (Optional)')}
               </label>
               <textarea
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="How was the service? Would you recommend this worker?"
+                placeholder={t('review.commentPlaceholder', 'How was the service? Would you recommend this worker?')}
                 rows={4}
                 className="input-field py-3 resize-none"
               />
@@ -120,7 +122,7 @@ export default function RatingModal({ booking, onClose, onSuccess }) {
               disabled={isSubmitting || rating === 0}
               className="w-full btn-primary py-3.5 flex items-center justify-center gap-2"
             >
-              {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <><CheckCircle2 className="w-5 h-5" /> Submit Review</>}
+              {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <><CheckCircle2 className="w-5 h-5" /> {t('review.submit', 'Submit Review')}</>}
             </button>
           </form>
         </div>

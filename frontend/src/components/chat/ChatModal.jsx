@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { getMessages, sendMessage, subscribeToMessages } from '../../services/supabaseService';
 import { X, Send, Loader2, User } from 'lucide-react';
 
 export default function ChatModal({ booking, onClose }) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
@@ -110,7 +112,7 @@ export default function ChatModal({ booking, onClose }) {
               <div className="w-12 h-12 rounded-full bg-surface-100 dark:bg-surface-800 flex items-center justify-center">
                 <Send className="w-5 h-5" />
               </div>
-              <p>Say hello to start the conversation</p>
+              <p>{t('chat.sayHello', 'Say hello to start the conversation')}</p>
             </div>
           ) : (
             messages.map((msg, i) => {
@@ -144,7 +146,7 @@ export default function ChatModal({ booking, onClose }) {
             type="text"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
-            placeholder="Type a message..."
+            placeholder={t('chat.typeMessage', 'Type a message...')}
             className="flex-1 input-field py-3 rounded-full"
             disabled={sending}
           />

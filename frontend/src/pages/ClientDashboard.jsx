@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { getBookings, getBookingStats, getFeaturedWorkers, getUnreadNotificationCount } from '../services/supabaseService';
 import WorkerCard from '../components/workers/WorkerCard';
 import ChatModal from '../components/chat/ChatModal';
+import RatingModal from '../components/reviews/RatingModal';
 import { BookingTrendChart, StatusDonutChart, Sparkline } from '../components/charts/D3Charts';
 import {
   Search, Calendar, CheckCircle, Clock, Star,
@@ -34,6 +35,7 @@ export default function ClientDashboard() {
   const [loading, setLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
   const [activeChat, setActiveChat] = useState(null);
+  const [ratingBooking, setRatingBooking] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -182,6 +184,15 @@ export default function ClientDashboard() {
                             <MessageSquare className="w-4 h-4" />
                           </button>
                         )}
+                        {booking.status === 'completed' && (
+                          <button 
+                            onClick={(e) => { e.stopPropagation(); setRatingBooking(booking); }} 
+                            className="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-600 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors"
+                            title="Rate Worker"
+                          >
+                            <Star className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
                       <ChevronRight className="w-4 h-4 text-surface-300 group-hover:text-primary-500 transition-all" />
                     </motion.div>
@@ -208,9 +219,10 @@ export default function ClientDashboard() {
           </motion.div>
         )}
 
-        {/* Chat Modal */}
+        {/* Chat & Rating Modals */}
         <AnimatePresence>
           {activeChat && <ChatModal booking={activeChat} onClose={() => setActiveChat(null)} />}
+          {ratingBooking && <RatingModal booking={ratingBooking} onClose={() => setRatingBooking(null)} onSuccess={() => setRatingBooking(null)} />}
         </AnimatePresence>
       </div>
     </div>

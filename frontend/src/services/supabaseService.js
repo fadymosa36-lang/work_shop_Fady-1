@@ -577,7 +577,6 @@ export function subscribeToNotifications(userId, callback) {
     }, (payload) => {
       callback(payload);
     })
-    })
     .subscribe();
 }
 
