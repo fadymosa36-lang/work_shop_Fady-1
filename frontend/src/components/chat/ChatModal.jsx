@@ -12,6 +12,7 @@ export default function ChatModal({ booking, onClose }) {
   const [newMessage, setNewMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState(null);
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
@@ -48,11 +49,13 @@ export default function ChatModal({ booking, onClose }) {
     if (!newMessage.trim() || sending) return;
 
     setSending(true);
+    setError(null);
     try {
       await sendMessage(booking.id, newMessage);
       setNewMessage('');
     } catch (err) {
       console.error('Error sending message:', err);
+      setError(err.message || 'Failed to send message');
     } finally {
       setSending(false);
     }
@@ -100,6 +103,12 @@ export default function ChatModal({ booking, onClose }) {
             <X className="w-5 h-5 text-surface-400" />
           </button>
         </div>
+
+        {error && (
+          <div className="bg-red-50 text-red-600 p-2 text-center text-sm border-b border-red-200">
+            {error}
+          </div>
+        )}
 
         {/* Messages Area */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
