@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { getWorkerByUserId, getBookings, getBookingStats, getUnreadNotificationCount, toggleWorkerAvailability, acceptBooking, rejectBooking, updateWorkerProfile, updateProfile } from '../services/supabaseService';
+import ChatModal from '../components/chat/ChatModal';
 import { StatusDonutChart, Sparkline } from '../components/charts/D3Charts';
 import {
   Wallet, Briefcase, Star, Clock, TrendingUp, CheckCircle,
@@ -200,6 +201,7 @@ export default function WorkerDashboard() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [showEditProfile, setShowEditProfile] = useState(false);
+  const [activeChat, setActiveChat] = useState(null);
 
   const fetchData = async () => {
       try {
@@ -345,7 +347,6 @@ export default function WorkerDashboard() {
                       <div className="flex-1">
                         <div className="flex items-center justify-between mb-1">
                           <h4 className="font-semibold text-surface-900 dark:text-white group-hover:text-primary-500 transition-colors">{booking.service_title || 'General Maintenance'}</h4>
-                          <span className="text-sm font-bold text-primary-600 dark:text-primary-400">{booking.estimated_price} {booking.currency}</span>
                         </div>
                         <p className="text-sm text-surface-500">{booking.client?.name} • {new Date(booking.scheduled_date).toLocaleDateString()}</p>
                         <p className="text-xs text-primary-500 font-medium mt-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -369,7 +370,15 @@ export default function WorkerDashboard() {
                       <p className="font-semibold text-sm text-surface-900 dark:text-white truncate">{booking.service_title}</p>
                       <p className="text-xs text-surface-500">{booking.client?.name} • {booking.scheduled_time}</p>
                     </div>
-                    <span className="badge text-[10px] status-accepted">{t(`status.${booking.status}`)}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="badge text-[10px] status-accepted">{t(`status.${booking.status}`)}</span>
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); setActiveChat(booking); }} 
+                        className="p-1.5 rounded-lg bg-primary-50 dark:bg-primary-900/20 text-primary-600 hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors"
+                      >
+                        <MessageSquare className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 ))}</div>
               </motion.div>
@@ -394,10 +403,10 @@ export default function WorkerDashboard() {
               {profile ? (
                 <div>
                   <div className="flex justify-between text-xs mb-1.5"><span className="text-surface-400">Completion</span><span className="font-semibold text-surface-700 dark:text-surface-200">
-                    {[profile.title, profile.bio, profile.skills?.length, profile.hourly_rate, profile.city].filter(Boolean).length * 20}%
+                    {[profile.title, profile.bio, profile.skills?.length, profile.city].filter(Boolean).length * 25}%
                   </span></div>
                   <div className="h-2 rounded-full bg-surface-200 dark:bg-surface-700 overflow-hidden">
-                    <div className="h-full rounded-full bg-primary-500 transition-all" style={{ width: `${[profile.title, profile.bio, profile.skills?.length, profile.hourly_rate, profile.city].filter(Boolean).length * 20}%` }} />
+                    <div className="h-full rounded-full bg-primary-500 transition-all" style={{ width: `${[profile.title, profile.bio, profile.skills?.length, profile.city].filter(Boolean).length * 25}%` }} />
                   </div>
                 </div>
               ) : <p className="text-xs text-surface-400">Set up your worker profile to start receiving jobs.</p>}
@@ -422,6 +431,10 @@ export default function WorkerDashboard() {
           onUpdate={fetchData}
         />
       )}
+      {/* Chat Modal */}
+      <AnimatePresence>
+        {activeChat && <ChatModal booking={activeChat} onClose={() => setActiveChat(null)} />}
+      </AnimatePresence>
     </div>
   );
 }

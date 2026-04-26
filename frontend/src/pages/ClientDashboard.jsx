@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { getBookings, getBookingStats, getFeaturedWorkers, getUnreadNotificationCount } from '../services/supabaseService';
 import WorkerCard from '../components/workers/WorkerCard';
+import ChatModal from '../components/chat/ChatModal';
 import { BookingTrendChart, StatusDonutChart, Sparkline } from '../components/charts/D3Charts';
 import {
   Search, Calendar, CheckCircle, Clock, Star,
   ArrowRight, TrendingUp, MapPin, Briefcase, Bell,
-  Activity, Zap, ArrowUpRight, ChevronRight, Loader2
+  Activity, Zap, ArrowUpRight, ChevronRight, Loader2, MessageSquare
 } from 'lucide-react';
 
 const fadeUp = { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } };
@@ -32,6 +33,7 @@ export default function ClientDashboard() {
   const [recommended, setRecommended] = useState([]);
   const [loading, setLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [activeChat, setActiveChat] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -172,6 +174,14 @@ export default function ClientDashboard() {
                       </div>
                       <div className="flex items-center gap-3">
                         <span className={`badge text-[10px] ${status.class}`}>{t(`status.${booking.status}`)}</span>
+                        {(booking.status === 'accepted' || booking.status === 'in_progress') && (
+                          <button 
+                            onClick={(e) => { e.stopPropagation(); setActiveChat(booking); }} 
+                            className="p-1.5 rounded-lg bg-primary-50 dark:bg-primary-900/20 text-primary-600 hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors"
+                          >
+                            <MessageSquare className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
                       <ChevronRight className="w-4 h-4 text-surface-300 group-hover:text-primary-500 transition-all" />
                     </motion.div>
@@ -197,6 +207,11 @@ export default function ClientDashboard() {
             </div>
           </motion.div>
         )}
+
+        {/* Chat Modal */}
+        <AnimatePresence>
+          {activeChat && <ChatModal booking={activeChat} onClose={() => setActiveChat(null)} />}
+        </AnimatePresence>
       </div>
     </div>
   );

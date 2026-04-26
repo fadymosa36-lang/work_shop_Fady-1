@@ -383,15 +383,14 @@ export async function getBookingStats(role) {
   const field = role === 'worker' ? 'worker_id' : 'client_id';
   const { data, error } = await supabase
     .from('bookings')
-    .select('status, estimated_price')
+    .select('status')
     .eq(field, user.id);
   if (error) throw error;
 
-  const result = { total: 0, pending: 0, accepted: 0, in_progress: 0, completed: 0, cancelled: 0, totalSpent: 0 };
+  const result = { total: 0, pending: 0, accepted: 0, in_progress: 0, completed: 0, cancelled: 0 };
   (data || []).forEach(b => {
     result[b.status] = (result[b.status] || 0) + 1;
     result.total += 1;
-    result.totalSpent += b.estimated_price || 0;
   });
   return result;
 }
