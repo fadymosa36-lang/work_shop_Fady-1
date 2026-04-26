@@ -111,10 +111,11 @@ CREATE TABLE IF NOT EXISTS public.bookings (
 CREATE TABLE IF NOT EXISTS public.notifications (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
-  type TEXT NOT NULL CHECK (type IN ('new_booking','booking_accepted','booking_rejected','booking_completed','booking_cancelled','new_review','system')),
+  type TEXT NOT NULL CHECK (type IN ('new_booking','booking_accepted','booking_rejected','booking_completed','booking_cancelled','new_review','system','info','message')),
   title TEXT NOT NULL DEFAULT '',
   message TEXT NOT NULL DEFAULT '',
   related_booking_id UUID REFERENCES public.bookings(id) ON DELETE SET NULL,
+  action_link TEXT,
   is_read BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
