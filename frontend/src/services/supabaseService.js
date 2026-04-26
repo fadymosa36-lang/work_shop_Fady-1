@@ -4,7 +4,8 @@
  * All data operations go directly to Supabase.
  */
 
-export { supabase } from '../lib/supabase.js';
+import { supabase } from '../lib/supabase.js';
+export { supabase };
 
 // ═══════════════════════════════════════════════
 // AUTH
