@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { getWorkerByUserId, getBookings, getBookingStats, getUnreadNotificationCount, toggleWorkerAvailability, acceptBooking, rejectBooking, updateWorkerProfile, updateProfile } from '../services/supabaseService';
+import { getWorkerByUserId, getBookings, getBookingStats, getUnreadNotificationCount, toggleWorkerAvailability, acceptBooking, rejectBooking, updateWorkerProfile, updateProfile, getUnreadMessageCounts } from '../services/supabaseService';
 import ChatModal from '../components/chat/ChatModal';
+import NotificationDropdown from '../components/ui/NotificationDropdown';
 import { StatusDonutChart, Sparkline } from '../components/charts/D3Charts';
 import {
   Wallet, Briefcase, Star, Clock, TrendingUp, CheckCircle,
@@ -202,30 +203,33 @@ export default function WorkerDashboard() {
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [activeChat, setActiveChat] = useState(null);
+  const [unreadMessages, setUnreadMessages] = useState({});
 
   const fetchData = async () => {
-      try {
-        const [pRes, pbRes, abRes, sRes, nRes] = await Promise.allSettled([
-          getWorkerByUserId(user.id),
-          getBookings({ role: 'worker', status: 'pending' }),
-          getBookings({ role: 'worker', status: 'accepted,in_progress' }),
-          getBookingStats('worker'),
-          getUnreadNotificationCount(),
-        ]);
-        if (pRes.status === 'fulfilled' && pRes.value) {
-          setProfile(pRes.value);
-          setIsAvailable(pRes.value.is_available ?? true);
-        }
-        if (pbRes.status === 'fulfilled') setPendingBookings(pbRes.value || []);
-        if (abRes.status === 'fulfilled') setActiveBookings(abRes.value || []);
-        if (sRes.status === 'fulfilled') setStats(sRes.value || stats);
-        if (nRes.status === 'fulfilled') setUnreadCount(nRes.value || 0);
-      } catch {}
-      setLoading(false);
-    };
+    try {
+      const [pRes, pbRes, abRes, sRes, nRes, uMsgs] = await Promise.allSettled([
+        getWorkerByUserId(user.id),
+        getBookings({ role: 'worker', status: 'pending' }),
+        getBookings({ role: 'worker', status: 'accepted,in_progress' }),
+        getBookingStats('worker'),
+        getUnreadNotificationCount(),
+        getUnreadMessageCounts()
+      ]);
+      if (pRes.status === 'fulfilled' && pRes.value) {
+        setProfile(pRes.value);
+        setIsAvailable(pRes.value.is_available ?? true);
+      }
+      if (pbRes.status === 'fulfilled') setPendingBookings(pbRes.value || []);
+      if (abRes.status === 'fulfilled') setActiveBookings(abRes.value || []);
+      if (sRes.status === 'fulfilled') setStats(sRes.value || stats);
+      if (nRes.status === 'fulfilled') setUnreadCount(nRes.value || 0);
+      if (uMsgs.status === 'fulfilled') setUnreadMessages(uMsgs.value || {});
+    } catch {}
+    setLoading(false);
+  };
 
-    useEffect(() => {
-      fetchData();
+  useEffect(() => {
+    fetchData();
 
     // Polling every 5 seconds for Real-Time updates
     const interval = setInterval(async () => {
@@ -291,10 +295,7 @@ export default function WorkerDashboard() {
           </div>
           <div className="flex items-center gap-3">
             {/* Notification Bell */}
-            <button className="relative p-2.5 rounded-xl bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700">
-              <Bell className="w-5 h-5 text-surface-500" />
-              {unreadCount > 0 && <span className="absolute top-1 end-1 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">{unreadCount}</span>}
-            </button>
+            <NotificationDropdown />
             {/* Availability Toggle */}
             <button onClick={handleToggleAvailability} className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
               isAvailable ? 'bg-green-500 text-white shadow-lg shadow-green-500/25' : 'bg-surface-200 dark:bg-surface-700 text-surface-500'
@@ -373,10 +374,15 @@ export default function WorkerDashboard() {
                     <div className="flex items-center gap-2">
                       <span className="badge text-[10px] status-accepted">{t(`status.${booking.status}`)}</span>
                       <button 
-                        onClick={(e) => { e.stopPropagation(); setActiveChat(booking); }} 
-                        className="p-1.5 rounded-lg bg-primary-50 dark:bg-primary-900/20 text-primary-600 hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors"
+                        onClick={(e) => { e.stopPropagation(); setActiveChat(booking); setUnreadMessages(prev => ({...prev, [booking.id]: 0})); }} 
+                        className="relative p-1.5 rounded-lg bg-primary-50 dark:bg-primary-900/20 text-primary-600 hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors"
                       >
                         <MessageSquare className="w-4 h-4" />
+                        {unreadMessages[booking.id] > 0 && (
+                          <span className="absolute -top-1 -end-1 w-3.5 h-3.5 rounded-full bg-red-500 text-white text-[8px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-surface-800">
+                            {unreadMessages[booking.id] > 9 ? '9+' : unreadMessages[booking.id]}
+                          </span>
+                        )}
                       </button>
                     </div>
                   </div>

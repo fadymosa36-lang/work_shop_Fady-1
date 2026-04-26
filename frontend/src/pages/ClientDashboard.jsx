@@ -7,6 +7,7 @@ import { getBookings, getBookingStats, getFeaturedWorkers, getUnreadNotification
 import WorkerCard from '../components/workers/WorkerCard';
 import ChatModal from '../components/chat/ChatModal';
 import RatingModal from '../components/reviews/RatingModal';
+import NotificationDropdown from '../components/ui/NotificationDropdown';
 import { BookingTrendChart, StatusDonutChart, Sparkline } from '../components/charts/D3Charts';
 import {
   Search, Calendar, CheckCircle, Clock, Star,
@@ -36,20 +37,25 @@ export default function ClientDashboard() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [activeChat, setActiveChat] = useState(null);
   const [ratingBooking, setRatingBooking] = useState(null);
+  const [unreadMessages, setUnreadMessages] = useState({});
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [bRes, sRes, fRes, nRes] = await Promise.allSettled([
+        const [bookingsData, statsData, workersData, unreadMsgs, unreadNotifs] = await Promise.all([
           getBookings({ role: 'client', limit: 5 }),
           getBookingStats('client'),
           getFeaturedWorkers(),
+          getUnreadMessageCounts(),
           getUnreadNotificationCount(),
         ]);
-        if (bRes.status === 'fulfilled') setBookings(bRes.value || []);
-        if (sRes.status === 'fulfilled') setStats(sRes.value || stats);
-        if (fRes.status === 'fulfilled') {
-          const workers = (fRes.value || []).slice(0, 4).map(w => ({
+        setBookings(bookingsData || []);
+        setStats(statsData || stats);
+        setUnreadMessages(unreadMsgs || {});
+        setUnreadCount(unreadNotifs || 0);
+        
+        if (workersData) {
+          const workers = (workersData || []).slice(0, 4).map(w => ({
             id: w.id, name: w.profile?.name || w.title, title: w.title,
             avatar: w.profile?.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${w.id}`,
             category: w.category, rating: w.rating_average || 0, reviewCount: w.rating_count || 0,
@@ -114,10 +120,7 @@ export default function ClientDashboard() {
             <p className="text-surface-500 mt-1 flex items-center gap-2"><Activity className="w-4 h-4 text-green-500" /><span>Here's your real-time overview</span></p>
           </div>
           <div className="flex items-center gap-3">
-            <button className="relative p-2.5 rounded-xl bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 hover:bg-surface-50 dark:hover:bg-surface-700 transition-colors">
-              <Bell className="w-5 h-5 text-surface-500" />
-              {unreadCount > 0 && <span className="absolute top-1.5 end-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-surface-800" />}
-            </button>
+            <NotificationDropdown />
             <button onClick={() => navigate('/search')} className="btn-primary flex items-center gap-2"><Search className="w-4 h-4" />{t('dashboard.quickSearch')}</button>
           </div>
         </motion.div>
@@ -178,10 +181,15 @@ export default function ClientDashboard() {
                         <span className={`badge text-[10px] ${status.class}`}>{t(`status.${booking.status}`)}</span>
                         {(booking.status === 'accepted' || booking.status === 'in_progress') && (
                           <button 
-                            onClick={(e) => { e.stopPropagation(); setActiveChat(booking); }} 
-                            className="p-1.5 rounded-lg bg-primary-50 dark:bg-primary-900/20 text-primary-600 hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors"
+                            onClick={(e) => { e.stopPropagation(); setActiveChat(booking); setUnreadMessages(prev => ({...prev, [booking.id]: 0})); }} 
+                            className="relative p-1.5 rounded-lg bg-primary-50 dark:bg-primary-900/20 text-primary-600 hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors"
                           >
                             <MessageSquare className="w-4 h-4" />
+                            {unreadMessages[booking.id] > 0 && (
+                              <span className="absolute -top-1 -end-1 w-3.5 h-3.5 rounded-full bg-red-500 text-white text-[8px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-surface-800">
+                                {unreadMessages[booking.id] > 9 ? '9+' : unreadMessages[booking.id]}
+                              </span>
+                            )}
                           </button>
                         )}
                         {booking.status === 'completed' && (

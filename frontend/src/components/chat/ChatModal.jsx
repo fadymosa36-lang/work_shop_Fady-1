@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
-import { getMessages, sendMessage, subscribeToMessages } from '../../services/supabaseService';
+import { getMessages, sendMessage, subscribeToMessages, markMessagesAsRead } from '../../services/supabaseService';
 import { X, Send, Loader2, User } from 'lucide-react';
 
 export default function ChatModal({ booking, onClose }) {
@@ -22,8 +22,9 @@ export default function ChatModal({ booking, onClose }) {
       try {
         const data = await getMessages(booking.id);
         setMessages(data);
+        await markMessagesAsRead(booking.id);
       } catch (err) {
-        console.error('Error fetching messages:', err);
+        console.error('Error loading messages:', err);
       } finally {
         setLoading(false);
       }
@@ -31,8 +32,11 @@ export default function ChatModal({ booking, onClose }) {
 
     fetchMessages();
 
-    const subscription = subscribeToMessages(booking.id, (newMsg) => {
+    const subscription = subscribeToMessages(booking.id, async (newMsg) => {
       setMessages((prev) => [...prev, newMsg]);
+      if (newMsg.sender_id !== user?.id) {
+        await markMessagesAsRead(booking.id);
+      }
     });
 
     return () => {

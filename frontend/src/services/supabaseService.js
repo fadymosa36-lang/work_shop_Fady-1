@@ -619,6 +619,39 @@ export async function sendMessage(bookingId, content) {
   return data;
 }
 
+export async function markMessagesAsRead(bookingId) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+
+  const { error } = await supabase
+    .from('messages')
+    .update({ is_read: true })
+    .eq('booking_id', bookingId)
+    .neq('sender_id', user.id)
+    .eq('is_read', false);
+
+  if (error) throw error;
+}
+
+export async function getUnreadMessageCounts() {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return {};
+
+  const { data, error } = await supabase
+    .from('messages')
+    .select('booking_id')
+    .neq('sender_id', user.id)
+    .eq('is_read', false);
+
+  if (error) throw error;
+
+  const counts = {};
+  data.forEach((msg) => {
+    counts[msg.booking_id] = (counts[msg.booking_id] || 0) + 1;
+  });
+  return counts;
+}
+
 export function subscribeToMessages(bookingId, callback) {
   return supabase
     .channel(`messages-${bookingId}`)

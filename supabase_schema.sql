@@ -127,6 +127,7 @@ CREATE TABLE IF NOT EXISTS public.messages (
   booking_id UUID NOT NULL REFERENCES public.bookings(id) ON DELETE CASCADE,
   sender_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   content TEXT NOT NULL,
+  is_read BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -540,6 +541,53 @@ CREATE TRIGGER on_review_created
   AFTER INSERT ON public.reviews
   FOR EACH ROW
   EXECUTE FUNCTION public.update_worker_rating();
+
+
+-- ============================================================
+-- 19.5. AUTO-CREATE NOTIFICATION ON NEW MESSAGE (Trigger)
+-- ============================================================
+CREATE OR REPLACE FUNCTION public.handle_new_message()
+RETURNS TRIGGER AS $$
+DECLARE
+  v_booking_client_id UUID;
+  v_booking_worker_id UUID;
+  v_recipient_id UUID;
+  v_sender_name TEXT;
+BEGIN
+  -- Get booking details
+  SELECT client_id, worker_id INTO v_booking_client_id, v_booking_worker_id
+  FROM public.bookings
+  WHERE id = NEW.booking_id;
+
+  -- Determine recipient (if sender is client, recipient is worker, else client)
+  IF NEW.sender_id = v_booking_client_id THEN
+    v_recipient_id := v_booking_worker_id;
+  ELSE
+    v_recipient_id := v_booking_client_id;
+  END IF;
+
+  -- Get sender name
+  SELECT name INTO v_sender_name FROM public.profiles WHERE id = NEW.sender_id;
+
+  -- Insert notification
+  INSERT INTO public.notifications (user_id, title, message, type, action_link)
+  VALUES (
+    v_recipient_id,
+    'New Message from ' || v_sender_name,
+    NEW.content,
+    'info',
+    '/dashboard'
+  );
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS on_message_created ON public.messages;
+CREATE TRIGGER on_message_created
+  AFTER INSERT ON public.messages
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_new_message();
 
 
 -- ============================================================
