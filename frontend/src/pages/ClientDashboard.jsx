@@ -49,8 +49,8 @@ export default function ClientDashboard() {
             id: w.id, name: w.profile?.name || w.title, title: w.title,
             avatar: w.profile?.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${w.id}`,
             category: w.category, rating: w.rating_average || 0, reviewCount: w.rating_count || 0,
-            completedJobs: w.completed_jobs, hourlyRate: w.hourly_rate, currency: w.currency,
-            responseTime: w.response_time, location: { city: w.city || '', country: w.country || '' }, skills: w.skills || [],
+            completedJobs: w.completed_jobs, responseTime: w.response_time,
+            location: { city: w.city || '', country: w.country || '' }, skills: w.skills || [],
             isVerified: w.is_verified, isFeatured: w.is_featured, isAvailable: w.is_available ?? true,
           }));
           setRecommended(workers);
@@ -86,7 +86,6 @@ export default function ClientDashboard() {
     { label: t('dashboard.activeBookings'), value: stats.pending + stats.accepted + stats.in_progress, icon: Calendar, color: 'text-primary-500', bg: 'bg-primary-500/10', sparkColor: '#5c7cfa' },
     { label: t('dashboard.completed'), value: stats.completed, icon: CheckCircle, color: 'text-green-500', bg: 'bg-green-500/10', sparkColor: '#22c55e' },
     { label: t('dashboard.pendingReviews'), value: stats.pending, icon: Star, color: 'text-amber-500', bg: 'bg-amber-500/10', sparkColor: '#f59e0b' },
-    { label: t('dashboard.totalSpent'), value: stats.totalSpent, icon: Briefcase, color: 'text-violet-500', bg: 'bg-violet-500/10', sparkColor: '#8b5cf6', isCurrency: true },
   ];
 
   const statusData = [
@@ -173,7 +172,6 @@ export default function ClientDashboard() {
                       </div>
                       <div className="flex items-center gap-3">
                         <span className={`badge text-[10px] ${status.class}`}>{t(`status.${booking.status}`)}</span>
-                        <span className="text-sm font-semibold text-surface-700 dark:text-surface-200">{booking.estimated_price} {booking.currency}</span>
                       </div>
                       <ChevronRight className="w-4 h-4 text-surface-300 group-hover:text-primary-500 transition-all" />
                     </motion.div>
