@@ -113,15 +113,7 @@ export default function WorkerCard({ worker, index = 0 }) {
         </div>
 
         {/* Bottom */}
-        <div className="mt-auto flex items-center justify-between pt-3 border-t border-surface-100 dark:border-surface-700/50">
-          <div>
-            <span className="text-lg font-bold text-surface-900 dark:text-white">
-              {worker.hourlyRate}
-            </span>
-            <span className="text-sm text-surface-400 ms-1">
-              {worker.currency}{t('topWorkers.perHour')}
-            </span>
-          </div>
+        <div className="mt-auto flex items-center justify-end pt-3 border-t border-surface-100 dark:border-surface-700/50">
           <div className="flex gap-2">
             <Link
               to={`/worker/${worker.id}`}

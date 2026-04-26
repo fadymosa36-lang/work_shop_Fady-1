@@ -22,7 +22,7 @@ const CATEGORIES = [
   { slug: 'tiling', icon: '🏗️', label: 'Tiling', label_ar: 'بلاط' },
 ];
 
-const steps = ['category', 'details', 'pricing', 'availability'];
+const steps = ['category', 'details', 'location', 'availability'];
 
 export default function WorkerRegistration() {
   const { t } = useTranslation();
@@ -34,7 +34,7 @@ export default function WorkerRegistration() {
 
   const [formData, setFormData] = useState({
     category: '', title: '', bio: '', skills: '', experience: 1,
-    hourlyRate: 100, currency: 'EGP', city: '', country: 'Egypt',
+    city: '', country: 'Egypt',
     workingDays: ['Sun','Mon','Tue','Wed','Thu'],
     workStart: '09:00', workEnd: '18:00',
   });
@@ -45,7 +45,7 @@ export default function WorkerRegistration() {
     switch (currentStep) {
       case 0: return formData.category;
       case 1: return formData.title && formData.bio && formData.skills;
-      case 2: return formData.hourlyRate > 0 && formData.city && formData.country;
+      case 2: return formData.city && formData.country;
       case 3: return formData.workingDays.length > 0;
       default: return false;
     }

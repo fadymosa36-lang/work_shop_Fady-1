@@ -91,8 +91,6 @@ export default function SearchResults() {
     rating: w.rating_average || 0,
     reviewCount: w.rating_count || 0,
     completedJobs: w.completed_jobs || 0,
-    hourlyRate: w.hourly_rate,
-    currency: w.currency,
     responseTime: w.response_time || 30,
     location: { city: w.city || '', country: w.country || '' },
     skills: Array.isArray(w.skills) ? w.skills : (typeof w.skills === 'string' ? w.skills.split(',') : []),
@@ -162,8 +160,6 @@ export default function SearchResults() {
                     <select value={filters.sort} onChange={e => updateFilter('sort', e.target.value)} className="input-field text-sm py-2.5">
                       <option value="relevance">{t('search.relevance')}</option>
                       <option value="topRated">{t('search.topRated')}</option>
-                      <option value="priceLow">{t('search.priceLow')}</option>
-                      <option value="priceHigh">{t('search.priceHigh')}</option>
                     </select>
                   </div>
                 </div>

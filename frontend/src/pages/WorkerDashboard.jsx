@@ -76,12 +76,6 @@ function BookingDetailsModal({ booking, onClose, onAccept, onReject }) {
                 </div>
               </div>
 
-              <div>
-                <p className="text-xs font-semibold text-surface-500 uppercase tracking-wider mb-1">Pricing Estimate</p>
-                <p className="font-bold text-primary-600 dark:text-primary-400 text-xl">
-                  {booking.estimated_price} {booking.currency}
-                </p>
-              </div>
             </div>
           </div>
 
@@ -107,7 +101,6 @@ function EditProfileModal({ profile, user, onClose, onUpdate }) {
     phone: user?.phone || '',
     title: profile?.title || '',
     bio: profile?.bio || '',
-    hourlyRate: profile?.hourlyRate || 0,
     city: profile?.location?.city || '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -126,7 +119,6 @@ function EditProfileModal({ profile, user, onClose, onUpdate }) {
       await updateWorkerProfile({
         title: formData.title,
         bio: formData.bio,
-        hourly_rate: formData.hourlyRate,
         city: formData.city
       });
 
@@ -171,14 +163,7 @@ function EditProfileModal({ profile, user, onClose, onUpdate }) {
               <input type="text" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} className="input-field py-2.5" placeholder="e.g. Master Carpenter" required />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-surface-500 uppercase tracking-wider mb-1">Hourly Rate (EGP)</label>
-                <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400" />
-                  <input type="number" value={formData.hourlyRate} onChange={e => setFormData({...formData, hourlyRate: e.target.value})} className="input-field py-2.5 ps-9" required />
-                </div>
-              </div>
+            <div className="grid grid-cols-1 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-surface-500 uppercase tracking-wider mb-1">City</label>
                 <div className="relative">
@@ -277,7 +262,6 @@ export default function WorkerDashboard() {
   };
 
   const statCards = [
-    { label: t('dashboard.worker.totalEarnings'), value: `${stats.totalSpent?.toLocaleString() || 0} EGP`, icon: Wallet, color: 'text-green-500', bg: 'bg-green-500/10', sparkColor: '#22c55e' },
     { label: t('dashboard.worker.completedJobs'), value: stats.completed || profile?.completed_jobs || 0, icon: Briefcase, color: 'text-primary-500', bg: 'bg-primary-500/10', sparkColor: '#5c7cfa' },
     { label: t('dashboard.worker.avgRating'), value: profile?.rating_average?.toFixed(1) || '0.0', icon: Star, color: 'text-amber-500', bg: 'bg-amber-500/10', sparkColor: '#f59e0b' },
     { label: t('dashboard.worker.responseTime'), value: `${profile?.response_time || 30} min`, icon: Clock, color: 'text-violet-500', bg: 'bg-violet-500/10', sparkColor: '#8b5cf6' },

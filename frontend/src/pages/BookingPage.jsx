@@ -64,8 +64,6 @@ export default function BookingPage() {
         scheduled_time: formData.time,
         address: formData.address,
         city: formData.city,
-        estimated_price: worker?.hourly_rate || 0,
-        currency: worker?.currency || 'EGP',
         client_phone: formData.clientPhone,
         notes: formData.notes,
       });
@@ -178,7 +176,6 @@ export default function BookingPage() {
                       <div className="flex justify-between py-3 border-b border-surface-100 dark:border-surface-700/50"><span className="text-surface-500">Service</span><span className="font-semibold text-surface-900 dark:text-white">{formData.serviceTitle}</span></div>
                       <div className="flex justify-between py-3 border-b border-surface-100 dark:border-surface-700/50"><span className="text-surface-500">Date & Time</span><span className="font-semibold text-surface-900 dark:text-white">{formData.date} at {formData.time}</span></div>
                       <div className="flex justify-between py-3 border-b border-surface-100 dark:border-surface-700/50"><span className="text-surface-500">Location</span><span className="font-semibold text-surface-900 dark:text-white">{formData.address}, {formData.city}</span></div>
-                      <div className="flex justify-between py-3 border-b border-surface-100 dark:border-surface-700/50"><span className="text-surface-500">{t('booking.estimatedPrice')}</span><span className="text-xl font-bold text-primary-600 dark:text-primary-400">{worker?.hourly_rate} {worker?.currency}</span></div>
                     </div>
                   </div>
                 )}
@@ -214,7 +211,6 @@ export default function BookingPage() {
                 </div>
               </div>
               <div className="space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-surface-500">Rate</span><span className="font-semibold text-surface-900 dark:text-white">{worker?.hourly_rate} {worker?.currency}/hr</span></div>
                 <div className="flex justify-between"><span className="text-surface-500">Response</span><span className="font-semibold text-surface-900 dark:text-white">{worker?.response_time} min</span></div>
                 <div className="flex justify-between"><span className="text-surface-500">Jobs</span><span className="font-semibold text-surface-900 dark:text-white">{worker?.completed_jobs}</span></div>
               </div>
