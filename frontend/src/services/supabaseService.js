@@ -4,7 +4,7 @@
  * All data operations go directly to Supabase.
  */
 
-import { supabase } from '../lib/supabase.js';
+export { supabase } from '../lib/supabase.js';
 
 // ═══════════════════════════════════════════════
 // AUTH
@@ -646,9 +646,11 @@ export async function getUnreadMessageCounts() {
   if (error) throw error;
 
   const counts = {};
-  data.forEach((msg) => {
-    counts[msg.booking_id] = (counts[msg.booking_id] || 0) + 1;
-  });
+  if (data) {
+    data.forEach((msg) => {
+      counts[msg.booking_id] = (counts[msg.booking_id] || 0) + 1;
+    });
+  }
   return counts;
 }
 

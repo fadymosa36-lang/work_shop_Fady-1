@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { getBookings, getBookingStats, getFeaturedWorkers, getUnreadNotificationCount } from '../services/supabaseService';
+import { getBookings, getBookingStats, getFeaturedWorkers, getUnreadNotificationCount, getUnreadMessageCounts } from '../services/supabaseService';
 import WorkerCard from '../components/workers/WorkerCard';
 import ChatModal from '../components/chat/ChatModal';
 import RatingModal from '../components/reviews/RatingModal';

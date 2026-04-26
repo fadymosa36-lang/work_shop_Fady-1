@@ -2,8 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
-import { supabase } from '../../services/supabaseClient';
-import { getNotifications, markNotificationAsRead } from '../../services/supabaseService';
+import { supabase, getNotifications, markNotificationAsRead } from '../../services/supabaseService';
 import { Bell, CheckCircle, Info, AlertTriangle, Calendar, Clock, X } from 'lucide-react';
 
 export default function NotificationDropdown() {
