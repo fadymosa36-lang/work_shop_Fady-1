@@ -450,6 +450,14 @@ export async function getNotifications({ limit = 20 } = {}) {
   return data || [];
 }
 
+export async function markNotificationAsRead(notificationId) {
+  const { error } = await supabase
+    .from('notifications')
+    .update({ is_read: true })
+    .eq('id', notificationId);
+  if (error) throw error;
+}
+
 export async function getUnreadNotificationCount() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return 0;
