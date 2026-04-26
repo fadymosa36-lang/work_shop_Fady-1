@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { getWorkerByUserId, getBookings, getBookingStats, getUnreadNotificationCount, toggleWorkerAvailability, acceptBooking, rejectBooking, updateWorkerProfile, updateProfile } from '../services/supabaseService';
