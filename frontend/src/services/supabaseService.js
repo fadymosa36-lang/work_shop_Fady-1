@@ -134,8 +134,6 @@ export async function searchWorkers({ q, category, city, country, minRating, sor
   // Sorting
   switch (sort) {
     case 'topRated': query = query.order('rating_average', { ascending: false }); break;
-    case 'priceLow': query = query.order('hourly_rate', { ascending: true }); break;
-    case 'priceHigh': query = query.order('hourly_rate', { ascending: false }); break;
     default: query = query.order('is_featured', { ascending: false }).order('rating_average', { ascending: false });
   }
 
@@ -263,8 +261,6 @@ export async function createBooking(bookingData) {
       address: bookingData.address || '',
       city: bookingData.city || '',
       client_phone: bookingData.client_phone,
-      estimated_price: bookingData.estimated_price || 0,
-      currency: bookingData.currency || 'EGP',
       client_message: bookingData.client_message || '',
       status: 'pending',
     })
@@ -284,7 +280,7 @@ export async function getBookings({ role, status, limit = 50 } = {}) {
       *,
       client:profiles!bookings_client_id_fkey (id, name, email, avatar, phone),
       worker:profiles!bookings_worker_id_fkey (id, name, email, avatar),
-      worker_detail:workers!bookings_worker_profile_id_fkey (id, title, hourly_rate, currency, category, rating_average)
+      worker_detail:workers!bookings_worker_profile_id_fkey (id, title, category, rating_average)
     `);
 
   if (role === 'client') {
@@ -582,5 +578,85 @@ export function subscribeToNotifications(userId, callback) {
     }, (payload) => {
       callback(payload);
     })
+    })
     .subscribe();
+}
+
+// ═══════════════════════════════════════════════
+// CHAT & MESSAGES
+// ═══════════════════════════════════════════════
+
+export async function getMessages(bookingId) {
+  const { data, error } = await supabase
+    .from('messages')
+    .select(`
+      *,
+      sender:profiles!messages_sender_id_fkey (id, name, avatar)
+    `)
+    .eq('booking_id', bookingId)
+    .order('created_at', { ascending: true });
+  
+  if (error) throw error;
+  return data || [];
+}
+
+export async function sendMessage(bookingId, content) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { data, error } = await supabase
+    .from('messages')
+    .insert({
+      booking_id: bookingId,
+      sender_id: user.id,
+      content,
+    })
+    .select(`
+      *,
+      sender:profiles!messages_sender_id_fkey (id, name, avatar)
+    `)
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export function subscribeToMessages(bookingId, callback) {
+  return supabase
+    .channel(`messages-${bookingId}`)
+    .on(
+      'postgres_changes',
+      {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'messages',
+        filter: `booking_id=eq.${bookingId}`,
+      },
+      (payload) => callback(payload.new)
+    )
+    .subscribe();
+}
+
+// ═══════════════════════════════════════════════
+// REVIEWS
+// ═══════════════════════════════════════════════
+
+export async function submitReview({ bookingId, workerId, rating, comment }) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Not authenticated');
+
+  const { data, error } = await supabase
+    .from('reviews')
+    .insert({
+      booking_id: bookingId,
+      worker_id: workerId,
+      reviewer_id: user.id,
+      rating,
+      comment: comment || '',
+    })
+    .select()
+    .single();
+    
+  if (error) throw error;
+  return data;
 }

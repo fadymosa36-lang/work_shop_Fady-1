@@ -57,8 +57,6 @@ CREATE TABLE IF NOT EXISTS public.workers (
   category TEXT NOT NULL DEFAULT '',
   search_tags TEXT[] DEFAULT '{}',
   experience INT DEFAULT 0,
-  hourly_rate NUMERIC(10,2) NOT NULL DEFAULT 0,
-  currency TEXT DEFAULT 'EGP' CHECK (currency IN ('EGP','SAR','AED','JOD','KWD','TND','LBP','USD')),
   city TEXT DEFAULT '',
   country TEXT DEFAULT '',
   service_radius INT DEFAULT 25,
@@ -98,10 +96,6 @@ CREATE TABLE IF NOT EXISTS public.bookings (
   city TEXT DEFAULT '',
   -- Client contact
   client_phone TEXT NOT NULL DEFAULT '',
-  -- Pricing
-  estimated_price NUMERIC(10,2) DEFAULT 0,
-  final_price NUMERIC(10,2) DEFAULT NULL,
-  currency TEXT DEFAULT 'EGP',
   -- Messages
   client_message TEXT DEFAULT '',
   worker_response TEXT DEFAULT '',
@@ -126,7 +120,18 @@ CREATE TABLE IF NOT EXISTS public.notifications (
 );
 
 -- ============================================================
--- 6. REVIEWS TABLE
+-- 6. MESSAGES (Chat System)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS public.messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  booking_id UUID NOT NULL REFERENCES public.bookings(id) ON DELETE CASCADE,
+  sender_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  content TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ============================================================
+-- 6.5. REVIEWS TABLE
 -- ============================================================
 CREATE TABLE IF NOT EXISTS public.reviews (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -170,6 +175,7 @@ ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.workers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.bookings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
 
@@ -311,6 +317,56 @@ CREATE POLICY "reviews_insert_own"
   ON public.reviews FOR INSERT
   TO authenticated
   WITH CHECK (reviewer_id = auth.uid());
+
+
+-- ============================================================
+-- 13.5. RLS POLICIES — MESSAGES
+-- ============================================================
+-- Clients can read messages for their bookings
+CREATE POLICY "messages_select_client"
+  ON public.messages FOR SELECT
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.bookings b
+      WHERE b.id = messages.booking_id AND b.client_id = auth.uid()
+    )
+  );
+
+-- Workers can read messages for their bookings
+CREATE POLICY "messages_select_worker"
+  ON public.messages FOR SELECT
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.bookings b
+      WHERE b.id = messages.booking_id AND b.worker_id = auth.uid()
+    )
+  );
+
+-- Clients can send messages to their bookings
+CREATE POLICY "messages_insert_client"
+  ON public.messages FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    sender_id = auth.uid() AND
+    EXISTS (
+      SELECT 1 FROM public.bookings b
+      WHERE b.id = messages.booking_id AND b.client_id = auth.uid()
+    )
+  );
+
+-- Workers can send messages to their bookings
+CREATE POLICY "messages_insert_worker"
+  ON public.messages FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    sender_id = auth.uid() AND
+    EXISTS (
+      SELECT 1 FROM public.bookings b
+      WHERE b.id = messages.booking_id AND b.worker_id = auth.uid()
+    )
+  );
 
 
 -- ============================================================
@@ -509,6 +565,7 @@ ON CONFLICT (slug) DO NOTHING;
 -- This enables Supabase Realtime subscriptions on these tables
 ALTER PUBLICATION supabase_realtime ADD TABLE public.bookings;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.notifications;
+ALTER PUBLICATION supabase_realtime ADD TABLE public.messages;
 
 
 -- ============================================================

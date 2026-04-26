@@ -69,10 +69,7 @@ export default function WorkerRegistration() {
         category: formData.category,
         title: formData.title,
         bio: formData.bio,
-        skills: skillsArr,
         experience: Number(formData.experience),
-        hourly_rate: Number(formData.hourlyRate),
-        currency: formData.currency,
         city: formData.city,
         country: formData.country,
         is_available: true,
@@ -88,8 +85,8 @@ export default function WorkerRegistration() {
     }
   };
 
-  const stepLabels = ['Category', 'Professional Info', 'Pricing & Location', 'Availability'];
-  const stepIcons = [Briefcase, FileText, DollarSign, Clock];
+  const stepLabels = ['Category', 'Professional Info', 'Location', 'Availability'];
+  const stepIcons = [Briefcase, FileText, MapPin, Clock];
 
   return (
     <div className="min-h-screen bg-surface-50 dark:bg-surface-950 pt-24 pb-12">
@@ -186,22 +183,10 @@ export default function WorkerRegistration() {
               </div>
             )}
 
-            {/* Step 2: Pricing & Location */}
+            {/* Step 2: Location */}
             {currentStep === 2 && (
               <div className="space-y-5">
-                <h2 className="text-lg font-semibold text-surface-900 dark:text-white">Pricing & Location</h2>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1.5">Hourly Rate</label>
-                    <input type="number" value={formData.hourlyRate} onChange={e => update('hourlyRate', e.target.value)} min="1" className="input-field" />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1.5">Currency</label>
-                    <select value={formData.currency} onChange={e => update('currency', e.target.value)} className="input-field">
-                      {['EGP','SAR','AED','JOD','KWD','TND','USD'].map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                  </div>
-                </div>
+                <h2 className="text-lg font-semibold text-surface-900 dark:text-white">Location</h2>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-surface-700 dark:text-surface-200 mb-1.5">Country</label>
